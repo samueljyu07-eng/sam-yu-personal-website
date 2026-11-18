@@ -125,7 +125,7 @@ body.card-open .hero .resume{pointer-events:none}
   animation:crt-flicker 3.2s steps(2) infinite}
 @keyframes crt-flicker{50%{opacity:.7}}
 /* bezel strip above the screen: name, demo label, tag, buttons */
-.crt-bezel{position:absolute;left:-12px;right:-12px;bottom:calc(100% + 10px);display:flex;align-items:center;justify-content:space-between;gap:10px;
+.crt-bezel{position:absolute;left:-12px;right:-12px;bottom:calc(100% + var(--bezel-gap,10px));min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:5px 6px 5px 12px;border-radius:12px;background:rgba(20,16,17,.85);border:1px solid rgba(243,236,228,.18);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);text-shadow:var(--glow-sm)}
 .crt-id{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;min-width:0;white-space:nowrap}
@@ -1757,6 +1757,8 @@ async function boot() {
   // screen-plane corners (local units of the 6.3 x 4.67 plane)
   const SCREEN_CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => new V3(x * 3.15, y * 2.335, 0));
   const _corner = new V3();
+  const MONITOR_TOP = 3.1;                       // the monitor's top edge, in the screen plane's local units
+  const BEZEL_H = 50, BEZEL_GAP = 10;            // bezel strip height and its gap above the monitor (px)
   const make = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
   function crtCameraPose() {
@@ -1764,13 +1766,18 @@ async function boot() {
     screenMesh.updateWorldMatrix(true, false);
     const centre = screenMesh.getWorldPosition(new V3());
     const box = new THREE.Box3().setFromObject(screenMesh), sw = box.max.x - box.min.x, sh = box.max.y - box.min.y;
-    const top = 64 + 60, bottom = 26;            // nav bar + bezel strip above, a little air below
-    const availH = Math.max(160, H - top - bottom), hPx = Math.min(availH, (W * 0.92 * sh) / sw);
+    // The bezel strip sits above the monitor's top edge, so leave room for: nav bar, bezel strip,
+    // a small gap, and the monitor frame between the screen's top and the monitor's top (scales with the screen).
+    const frame = screenMesh.localToWorld(new V3(0, MONITOR_TOP, 0)).y - screenMesh.localToWorld(new V3(0, 2.335, 0)).y;
+    const fixedTop = 64 + BEZEL_H + BEZEL_GAP, bottom = 22;
+    const hFit = (H - fixedTop - bottom) / (1 + frame / sh);
+    const hPx = Math.max(140, Math.min(hFit, (W * 0.92 * sh) / sw));
     const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const d = (sh * H) / (2 * tanHalf * hPx);
     const ppu = H / (2 * tanHalf * d);           // pixels per world unit at the screen's distance
+    const screenTop = fixedTop + frame * ppu;    // where the screen's top edge should land
     const tilt = 0.09;                           // radians: looking a little down, so the figure sits below the screen
-    const t = centre.clone(); t.y += (top + availH / 2 - H / 2) / ppu;
+    const t = centre.clone(); t.y += (screenTop + hPx / 2 - H / 2) / ppu;
     return { t, p: t.clone().add(new V3(0, Math.sin(tilt) * d, Math.cos(tilt) * d)) };
   }
   function crtCamera(dur = 1.1) {
@@ -1790,7 +1797,11 @@ async function boot() {
       const x = (_corner.x * 0.5 + 0.5) * W, y = (-_corner.y * 0.5 + 0.5) * H;
       x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
     }
+    // lift the bezel strip clear of the monitor's top edge
+    _corner.set(0, MONITOR_TOP, 0); screenMesh.localToWorld(_corner); _corner.project(camera);
+    const monitorTop = (-_corner.y * 0.5 + 0.5) * H;
     const st = crtEl.style;
+    st.setProperty('--bezel-gap', `${Math.max(BEZEL_GAP, y0 - monitorTop + BEZEL_GAP).toFixed(1)}px`);
     st.left = `${x0.toFixed(1)}px`; st.top = `${y0.toFixed(1)}px`; st.width = `${(x1 - x0).toFixed(1)}px`; st.height = `${(y1 - y0).toFixed(1)}px`;
   }
   function layoutCreations() {                   // on resize, or crossing the phone breakpoint while open
