@@ -125,20 +125,22 @@ body.card-open .hero .resume{pointer-events:none}
   animation:crt-flicker 3.2s steps(2) infinite}
 @keyframes crt-flicker{50%{opacity:.7}}
 /* bezel strip above the screen: name, demo label, tag, buttons */
-.crt-bezel{position:absolute;left:0;right:0;bottom:calc(100% + 10px);display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:6px 8px 6px 14px;border-radius:12px;background:rgba(20,16,17,.85);border:1px solid rgba(243,236,228,.18);
+.crt-bezel{position:absolute;left:-12px;right:-12px;bottom:calc(100% + 10px);display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:5px 6px 5px 12px;border-radius:12px;background:rgba(20,16,17,.85);border:1px solid rgba(243,236,228,.18);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);text-shadow:var(--glow-sm)}
-.crt-id{display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap}
-.crt-name{font-weight:500;font-size:1.1rem}
-.crt-sub{font-style:italic;opacity:.8;overflow:hidden;text-overflow:ellipsis}
+.crt-id{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;min-width:0;white-space:nowrap}
+.crt-name{grid-column:1;grid-row:1;font-weight:500;font-size:1.02rem;line-height:1.2}
+.crt-tag{grid-column:2;grid-row:1;justify-self:start}
+.crt-sub{grid-column:1/3;grid-row:2;font-style:italic;font-size:.84rem;line-height:1.2;opacity:.8;overflow:hidden;text-overflow:ellipsis}
 .crt-tag{font:700 .64rem/1 "Courier New",ui-monospace,monospace;letter-spacing:.2em;color:#151112;background:var(--amber);
   padding:4px 6px 3px;border-radius:4px;text-shadow:none;box-shadow:0 0 10px rgba(255,217,160,.45)}
 .crt-tag[hidden]{display:none}
 .crt-actions{display:flex;gap:6px;flex:none}
-.crt-actions button,.crt-actions a{padding:5px 12px 6px;border:1px solid rgba(243,236,228,.4);border-radius:999px;text-decoration:none;
-  font-size:.92rem;white-space:nowrap;transition:background .15s,color .15s}
+.crt-actions button,.crt-actions a{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 11px;
+  border:1px solid rgba(243,236,228,.4);border-radius:999px;text-decoration:none;font-size:.86rem;line-height:1;white-space:nowrap;
+  transition:background .15s,color .15s}
 .crt-actions button:hover,.crt-actions a:hover{background:var(--cream);color:#151112;text-shadow:none}
-.crt-actions [hidden]{display:none}
+.crt-actions [hidden]{display:none!important}
 /* cartridge menu */
 .crt-menu{padding:clamp(14px,3%,28px) clamp(14px,3.5%,32px);
   background:radial-gradient(90% 80% at 40% 30%,rgba(60,120,116,.28),rgba(10,20,22,0) 70%),#070b0b}
@@ -164,8 +166,15 @@ body.card-open .hero .resume{pointer-events:none}
 @keyframes crt-boot{to{width:100%}}
 /* running demo */
 .crt-run{overflow:hidden;background:#000}
-.crt-run iframe,.crt-run video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
-.crt-run video{object-fit:contain}
+.crt-run video{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;background:#000;object-fit:cover;
+  transform-origin:0 0;transition:transform .35s ease;cursor:pointer}
+/* videos are cropped to fill the CRT (see fillVideo), so they get a small sound/pause bar instead of browser controls */
+.crt-vbar{position:absolute;left:12px;bottom:12px;z-index:6;display:flex;gap:6px}
+.crt-vbar button{display:inline-flex;align-items:center;height:30px;padding:0 11px;border-radius:999px;font-size:.82rem;line-height:1;
+  background:rgba(12,9,10,.72);border:1px solid rgba(243,236,228,.35);text-shadow:var(--glow-sm)}
+.crt-vbar button:hover{background:var(--cream);color:#151112;text-shadow:none}
+/* the demo page is laid out at desktop width (at least 820px) and scaled down to the CRT, see fitFrame */
+.crt-run iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;background:#000;transform-origin:0 0}
 /* fallback card when a demo can't load */
 .crt-fallback{display:flex;flex-direction:column;gap:10px;padding:clamp(14px,3%,26px) clamp(14px,3.5%,30px);background:#0a0e0e}
 .crt-fallback img{flex:none;display:block;width:100%;height:clamp(70px,34%,210px);object-fit:cover;object-position:top;border-radius:6px;opacity:.85}
@@ -1587,6 +1596,10 @@ async function boot() {
   }
   function drawScreen() {
     const g = scrCtx, W2 = SCR.w, H2 = SCR.h, PAD = 76, CREAM = '#f3ece4', AMBER = '#ffd9a0';
+    if (crtState.open) {                         // Creations covers the screen: keep the 3D screen dark behind it
+      g.shadowBlur = 0; g.globalAlpha = 1; g.fillStyle = '#050808'; g.fillRect(0, 0, W2, H2);
+      scrTex.needsUpdate = true; return;
+    }
     const prevHover = scrHover ? scrHover.el : null;
     scrRegions = [];
     g.shadowBlur = 0; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
@@ -1741,8 +1754,8 @@ async function boot() {
   const crtEl = $('#crt');
   const crtViews = { menu: $('#crt-menu'), boot: $('#crt-boot'), run: $('#crt-run'), fallback: $('#crt-fallback') };
   const crtState = { open: false, sheet: false, phase: 'menu', cart: null, job: 0, opener: null, hideTimer: 0 };
-  // screen-plane corners (local units of the 6.3 x 4.67 plane), pulled in slightly so the CRT sits inside the bezel
-  const SCREEN_CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => new V3(x * 3.15 * 0.985, y * 2.335 * 0.985, 0));
+  // screen-plane corners (local units of the 6.3 x 4.67 plane)
+  const SCREEN_CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => new V3(x * 3.15, y * 2.335, 0));
   const _corner = new V3();
   const make = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
@@ -1794,7 +1807,19 @@ async function boot() {
   function showView(name) {
     for (const [key, node] of Object.entries(crtViews)) node.hidden = key !== name;
     crtState.phase = name;
+    if (name === 'run') fitFrame();
   }
+  // Lay the demo out at desktop width (>= FRAME_MIN_WIDTH CSS px) and scale it down to the CRT,
+  // so each demo shows its desktop layout. The phone sheet keeps the demo's own phone layout.
+  const FRAME_MIN_WIDTH = 820;
+  function fitFrame() {
+    const f = crtViews.run.querySelector('iframe');
+    const w = crtViews.run.clientWidth, h = crtViews.run.clientHeight;
+    if (!f || !w || !h) return;
+    const base = crtState.sheet ? w : Math.max(w, FRAME_MIN_WIDTH), k = w / base;
+    f.style.width = `${base}px`; f.style.height = `${h / k}px`; f.style.transform = k < 1 ? `scale(${k})` : '';
+  }
+  new ResizeObserver(fitFrame).observe(crtViews.run);
   function setBezel(cart) {
     $('#crt-name').textContent = cart ? cart.name : 'Creations';
     $('#crt-sub').textContent = cart ? cart.demoLabel : 'Choose a cartridge';
@@ -1815,8 +1840,53 @@ async function boot() {
     crtViews.run.replaceChildren();
   }
 
+  // Videos fill the CRT edge to edge. Clips with black bars baked into the file (a phone clip
+  // inside a wide frame, say) are measured every half second and zoomed so the bars fall outside.
+  function fillVideo(v) {
+    const probe = document.createElement('canvas'), pg = probe.getContext('2d', { willReadFrequently: true });
+    let box = null, seen = false;
+    const measure = () => {
+      if (v.isConnected) seen = true;
+      else if (seen) return;                     // removed (Back): stop measuring
+      const vw = v.videoWidth, vh = v.videoHeight;
+      if (v.readyState >= 2 && vw && vh) {
+        const pw = 96, ph = Math.max(8, Math.round((pw * vh) / vw));
+        probe.width = pw; probe.height = ph;
+        try {
+          pg.drawImage(v, 0, 0, pw, ph);
+          const px = pg.getImageData(0, 0, pw, ph).data;
+          const lit = (x, y) => { const i = (y * pw + x) * 4; return px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11 > 24; };
+          const rowLit = (y) => { let n = 0; for (let x = 0; x < pw; x++) n += lit(x, y); return n > pw * 0.02; };
+          const colLit = (x) => { let n = 0; for (let y = 0; y < ph; y++) n += lit(x, y); return n > ph * 0.02; };
+          let t = 0, b = ph - 1, l = 0, r = pw - 1;
+          while (t < b && !rowLit(t)) t++;
+          while (b > t && !rowLit(b)) b--;
+          while (l < r && !colLit(l)) l++;
+          while (r > l && !colLit(r)) r--;
+          // only trim bars that come in matching pairs (real letterbox / pillarbox), never a dark sky on one side
+          const top = t / ph, bot = (ph - 1 - b) / ph, left = l / pw, right = (pw - 1 - r) / pw;
+          const cropY = Math.abs(top - bot) < 0.06 && Math.min(top, bot) > 0.04, cropX = Math.abs(left - right) < 0.06 && Math.min(left, right) > 0.04;
+          const next = { x: cropX ? left : 0, y: cropY ? top : 0, w: cropX ? 1 - left - right : 1, h: cropY ? 1 - top - bot : 1 };
+          if (!box || Math.abs(next.x - box.x) > 0.02 || Math.abs(next.y - box.y) > 0.02 || Math.abs(next.w - box.w) > 0.03 || Math.abs(next.h - box.h) > 0.03) {
+            box = next; apply();
+          }
+        } catch { /* a frame that can't be read: keep the last framing */ }
+      }
+      setTimeout(measure, 500);
+    };
+    const apply = () => {
+      const W0 = crtViews.run.clientWidth, H0 = crtViews.run.clientHeight, vw = v.videoWidth, vh = v.videoHeight;
+      if (!box || !W0 || !H0 || !vw || !vh) return;
+      const cw = box.w * vw, ch = box.h * vh, k = Math.max(W0 / cw, H0 / ch);
+      v.style.objectFit = 'fill'; v.style.width = `${vw}px`; v.style.height = `${vh}px`;
+      v.style.transform = `translate(${(W0 / 2 - (box.x * vw + cw / 2) * k).toFixed(1)}px,${(H0 / 2 - (box.y * vh + ch / 2) * k).toFixed(1)}px) scale(${k.toFixed(4)})`;
+    };
+    v.addEventListener('loadedmetadata', () => { box = null; });
+    new ResizeObserver(apply).observe(crtViews.run);
+    setTimeout(measure, 300);                    // first look once the video is on the page
+  }
   function makeVideo(cart, done) {
-    const v = make('video', { playsInline: true, muted: true, autoplay: true, controls: true, preload: 'auto', poster: cart.image });
+    const v = make('video', { playsInline: true, muted: true, autoplay: true, preload: 'auto', poster: cart.image });
     v.setAttribute('aria-label', `${cart.name}: ${cart.demoLabel}`);
     let i = 0;
     const play = () => { v.src = cart.videos[i]; v.play().catch(() => {}); };
@@ -1824,8 +1894,17 @@ async function boot() {
     v.addEventListener('loadeddata', () => done(true), { once: true });
     v.addEventListener('error', () => done(false), { once: true });
     v.addEventListener('ended', () => { i = (i + 1) % cart.videos.length; play(); });
+    const sound = make('button', { type: 'button', textContent: 'Sound on' });
+    const pause = make('button', { type: 'button', textContent: 'Pause' });
+    const sync = () => { sound.textContent = v.muted ? 'Sound on' : 'Sound off'; pause.textContent = v.paused ? 'Play' : 'Pause'; };
+    const toggle = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); };
+    sound.addEventListener('click', () => { v.muted = !v.muted; sync(); });
+    pause.addEventListener('click', toggle);
+    v.addEventListener('click', toggle);
+    v.addEventListener('play', sync); v.addEventListener('pause', sync); v.addEventListener('volumechange', sync);
+    fillVideo(v);
     play();
-    return v;
+    return [v, make('div', { className: 'crt-vbar' }, sound, pause)];
   }
   function runCart(cart) {
     unloadCart();
@@ -1839,14 +1918,14 @@ async function boot() {
     const loaded = new Promise((resolve) => {
       if (navigator.onLine === false) { resolve(false); return; }
       let el;
-      if (cart.kind === 'video') el = makeVideo(cart, resolve);
+      if (cart.kind === 'video') el = makeVideo(cart, resolve);   // [video, its sound/pause bar]
       else {
         el = make('iframe', { src: cart.demoUrl, title: `${cart.name}: ${cart.demoLabel} (demo)`, referrerPolicy: 'strict-origin-when-cross-origin' });
         el.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms');
         el.setAttribute('allow', 'fullscreen');
         el.addEventListener('load', () => resolve(true), { once: true });
       }
-      crtViews.run.append(el);                   // loads behind the boot screen
+      crtViews.run.append(...[].concat(el));     // loads behind the boot screen
       setTimeout(() => resolve(false), 15000);
     });
     Promise.all([minBoot, loaded]).then(([, ok]) => {
@@ -1871,6 +1950,14 @@ async function boot() {
     showView('fallback');
   }
 
+  // The backing card stands left of the monitor; seen head-on it would cover the screen's left edge.
+  const CARD_ASIDE = 1.0;                        // how far it slides left (world units) while Creations is open
+  let cardJob = 0;
+  function moveCard(aside) {
+    const id = ++cardJob, x0 = card.position.x, x1 = KEY.stand.p.x - (aside ? CARD_ASIDE : 0);
+    return tween(0.6 * D, (e) => { if (id === cardJob) card.position.x = lerp(x0, x1, e); });
+  }
+
   function openCreations() {
     if (intro.active) finishIntro();
     if (crtState.open) return;
@@ -1878,13 +1965,14 @@ async function boot() {
     clearTimeout(crtState.hideTimer);
     crtState.open = true; crtState.opener = document.activeElement;
     document.body.classList.add('crt-open');
+    drawScreen();
     crtEl.hidden = false; crtEl.classList.remove('on');
     showMenu();
     crtState.sheet = sheetMQ.matches;
     crtEl.classList.toggle('sheet', crtState.sheet);
     crtEl.setAttribute('aria-modal', String(crtState.sheet));
     if (crtState.sheet) { requestAnimationFrame(() => crtEl.classList.add('on')); showMenu(); return; }
-    setView('none'); placeCrt();
+    setView('none'); placeCrt(); moveCard(true);
     crtCamera().then((arrived) => {
       if (!arrived || !crtState.open) return;
       placeCrt(); crtEl.classList.add('on'); showMenu();
@@ -1897,6 +1985,7 @@ async function boot() {
     crtEl.classList.remove('on');
     crtState.hideTimer = setTimeout(() => { if (!crtState.open) crtEl.hidden = true; }, 360);
     document.body.classList.remove('crt-open');
+    drawScreen(); moveCard(false);
     if (moveCamera && !crtState.sheet) { setView('hero'); camTo('home'); }
     const back = crtState.opener;
     if (back && back !== document.body && document.contains(back) && !crtEl.contains(back)) back.focus({ preventScroll: true });
@@ -1956,7 +2045,7 @@ async function boot() {
 
     if (intro.active) { if (!intro.paused) intro.t += dt; applyIntro(intro.t); if (intro.t >= T.end) finishIntro(); }
     stepTweens(dt);
-    if (activeId === null && stepSlides(dt)) drawScreen();   // idle monitor: photo slideshow (throttled redraws)
+    if (activeId === null && !crtState.open && stepSlides(dt)) drawScreen();   // idle monitor: photo slideshow (throttled redraws)
 
     if (!intro.active) {
       // hover = pointer first, keyboard focus second
