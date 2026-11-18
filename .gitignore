@@ -1,2 +1,6 @@
 .claude/
 .DS_Store
+# Original screenshots stay local; only the small cartridge labels and the videos are published.
+/public/creations/*/*
+!/public/creations/*/label.jpg
+!/public/creations/*/*.mp4

@@ -106,6 +106,85 @@ body.card-open .hero .resume{pointer-events:none}
     clip-path:inset(50%);overflow:hidden;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 
+/* ───────────────────────── Creations: the CRT on the desk ─────────────────────────
+   Desktop: #crt is placed exactly over the 3D monitor's screen every frame (see placeCrt).
+   Phones: it becomes a full-screen sheet instead. */
+.crt{position:fixed;z-index:4;left:0;top:0;width:0;height:0;opacity:0;transition:opacity .35s ease}
+.crt[hidden]{display:none}
+.crt.on{opacity:1}
+.crt-screen{position:absolute;inset:0;overflow:hidden;border-radius:22px/18px;background:#070b0b;isolation:isolate;
+  box-shadow:0 0 0 2px rgba(10,8,8,.9),0 0 46px rgba(120,200,190,.14),inset 0 0 60px rgba(0,0,0,.7)}
+.crt-view{position:absolute;inset:0;overflow:auto;scrollbar-width:thin}
+.crt-view[hidden]{display:none}
+/* scanlines, vignette and glare on top of everything; pointer-events:none so clicks reach the demo */
+.crt-fx{position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.14) 2px 3px),
+    radial-gradient(ellipse at center,rgba(0,0,0,0) 60%,rgba(0,0,0,.5) 100%);
+  box-shadow:inset 0 0 26px rgba(0,0,0,.85),inset 0 0 2px rgba(255,235,210,.35)}
+.crt-fx::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.07),transparent 32%);
+  animation:crt-flicker 3.2s steps(2) infinite}
+@keyframes crt-flicker{50%{opacity:.7}}
+/* bezel strip above the screen: name, demo label, tag, buttons */
+.crt-bezel{position:absolute;left:0;right:0;bottom:calc(100% + 10px);display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:6px 8px 6px 14px;border-radius:12px;background:rgba(20,16,17,.85);border:1px solid rgba(243,236,228,.18);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);text-shadow:var(--glow-sm)}
+.crt-id{display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap}
+.crt-name{font-weight:500;font-size:1.1rem}
+.crt-sub{font-style:italic;opacity:.8;overflow:hidden;text-overflow:ellipsis}
+.crt-tag{font:700 .64rem/1 "Courier New",ui-monospace,monospace;letter-spacing:.2em;color:#151112;background:var(--amber);
+  padding:4px 6px 3px;border-radius:4px;text-shadow:none;box-shadow:0 0 10px rgba(255,217,160,.45)}
+.crt-tag[hidden]{display:none}
+.crt-actions{display:flex;gap:6px;flex:none}
+.crt-actions button,.crt-actions a{padding:5px 12px 6px;border:1px solid rgba(243,236,228,.4);border-radius:999px;text-decoration:none;
+  font-size:.92rem;white-space:nowrap;transition:background .15s,color .15s}
+.crt-actions button:hover,.crt-actions a:hover{background:var(--cream);color:#151112;text-shadow:none}
+.crt-actions [hidden]{display:none}
+/* cartridge menu */
+.crt-menu{padding:clamp(14px,3%,28px) clamp(14px,3.5%,32px);
+  background:radial-gradient(90% 80% at 40% 30%,rgba(60,120,116,.28),rgba(10,20,22,0) 70%),#070b0b}
+.crt-kicker{margin:0;font:700 .7rem/1.2 "Courier New",ui-monospace,monospace;letter-spacing:.28em;color:var(--amber);text-shadow:var(--glow-sm)}
+.crt-menu h2{margin:4px 0 14px;font-weight:500;font-size:clamp(1.5rem,3vw,2.3rem);line-height:1.05;text-shadow:var(--glow)}
+.carts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.cart{display:grid;grid-template-columns:88px 1fr;gap:12px;align-items:center;width:100%;height:100%;text-align:left;padding:8px;border-radius:10px;
+  border:1px solid rgba(243,236,228,.16);background:rgba(243,236,228,.03);transition:background .15s,border-color .15s}
+.cart:hover,.cart:focus-visible{background:rgba(255,217,160,.08);border-color:rgba(255,217,160,.55)}
+.cart img{width:88px;height:66px;object-fit:cover;border-radius:4px 4px 12px 12px;filter:saturate(.85) contrast(1.05);
+  box-shadow:0 0 0 3px #2a2422,0 0 0 4px rgba(243,236,228,.16)}
+.cart-name{display:block;font-weight:500;font-size:1.12rem;text-shadow:var(--glow-sm)}
+.cart-file{font:700 .64rem/1 "Courier New",ui-monospace,monospace;letter-spacing:.16em;color:var(--amber);opacity:.85}
+.cart-line{display:block;margin-top:2px;font-size:.88rem;line-height:1.3;opacity:.86}
+.cart-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.cart-tags span{font:.64rem/1 "Courier New",ui-monospace,monospace;letter-spacing:.05em;padding:3px 6px;border:1px solid rgba(243,236,228,.24);border-radius:999px;opacity:.85}
+/* 1-second boot screen */
+.crt-boot{display:grid;place-items:center;background:#050808;text-align:center;color:#bfeee4;
+  font:700 clamp(.78rem,1.5vw,1.02rem)/1.6 "Courier New",ui-monospace,monospace;letter-spacing:.22em;text-shadow:0 0 8px rgba(127,245,230,.75)}
+.crt-boot p{margin:0}
+.crt-boot .bar{width:min(60%,320px);height:6px;margin:14px auto 0;border:1px solid rgba(191,238,228,.6);border-radius:2px;overflow:hidden}
+.crt-boot .bar i{display:block;height:100%;width:0;background:#bfeee4;box-shadow:0 0 10px #7ff5e6;animation:crt-boot 1s linear forwards}
+@keyframes crt-boot{to{width:100%}}
+/* running demo */
+.crt-run{overflow:hidden;background:#000}
+.crt-run iframe,.crt-run video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
+.crt-run video{object-fit:contain}
+/* fallback card when a demo can't load */
+.crt-fallback{display:flex;flex-direction:column;gap:10px;padding:clamp(14px,3%,26px) clamp(14px,3.5%,30px);background:#0a0e0e}
+.crt-fallback img{flex:none;display:block;width:100%;height:clamp(70px,34%,210px);object-fit:cover;object-position:top;border-radius:6px;opacity:.85}
+.crt-fallback h3{margin:0;font-weight:500;font-size:1.6rem;text-shadow:var(--glow)}
+.crt-fallback p{margin:0;line-height:1.4}
+.crt-links{display:flex;flex-wrap:wrap;gap:8px}
+.crt-links a{padding:6px 14px 7px;border:1px solid rgba(243,236,228,.4);border-radius:999px;text-decoration:none;font-size:.95rem}
+.crt-links a:hover{background:var(--cream);color:#151112}
+body.crt-open .hero{opacity:0!important;transform:translateY(-12px)}
+body.crt-open .hero .resume,body.crt-open #label{pointer-events:none;opacity:0}
+/* phones: a full-screen CRT sheet instead of a camera move */
+.crt.sheet{inset:0!important;width:auto!important;height:auto!important;z-index:9;display:flex;flex-direction:column;
+  padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));background:rgba(12,9,10,.97)}
+.crt.sheet[hidden]{display:none}
+.crt.sheet .crt-bezel{position:relative;bottom:auto;flex:none;flex-wrap:wrap;margin-bottom:10px}
+.crt.sheet .crt-id{flex:1 1 100%}
+.crt.sheet .crt-screen{position:relative;inset:auto;flex:1;min-height:0}
+@media (prefers-reduced-motion:reduce){.crt-fx::after{animation:none}}
+
 /* ───────────────────────── Loader / skip ───────────────────────── */
 #loader{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#0f0c0d;transition:opacity .6s ease,visibility 0s .6s}
 #loader.done{opacity:0;visibility:hidden}
@@ -161,6 +240,7 @@ body.no-webgl .ui{opacity:1;pointer-events:auto}
   <nav class="links" aria-label="Primary">
     <a href="#home" data-nav="home">Home</a>
     <a href="#work" data-nav="work">Work</a>
+    <a href="#creations" data-nav="creations">Creations</a>
     <a href="#about" data-nav="about">About</a>
     <a href="#contact" data-nav="contact">Contact</a>
   </nav>
@@ -191,6 +271,34 @@ body.no-webgl .ui{opacity:1;pointer-events:auto}
     <div class="card-nav"><button id="card-prev">‹ Previous</button><button id="card-next">Next ›</button></div>
   </div>
 </aside>
+
+<!-- Creations: the retro computer's screen. Placed over the 3D monitor on desktop and shown as a
+     full-screen sheet on phones. Filled from CREATIONS at runtime. -->
+<section id="crt" class="crt" role="dialog" aria-label="Creations" hidden>
+  <div class="crt-bezel">
+    <div class="crt-id">
+      <span class="crt-name" id="crt-name">Creations</span>
+      <span class="crt-sub" id="crt-sub">Choose a cartridge</span>
+      <span class="crt-tag" id="crt-tag" hidden>DEMO</span>
+    </div>
+    <div class="crt-actions">
+      <button type="button" id="crt-back">◀ Back</button>
+      <a id="crt-code" href="#" target="_blank" rel="noopener" hidden>View code</a>
+      <a id="crt-full" href="#" target="_blank" rel="noopener" hidden>Full screen ↗</a>
+    </div>
+  </div>
+  <div class="crt-screen">
+    <div class="crt-view crt-menu" id="crt-menu">
+      <p class="crt-kicker">INSERT A CARTRIDGE</p>
+      <h2>Creations</h2>
+      <ul class="carts" id="carts"></ul>
+    </div>
+    <div class="crt-view crt-boot" id="crt-boot" hidden><div><p id="crt-boot-text"></p><div class="bar"><i></i></div></div></div>
+    <div class="crt-view crt-run" id="crt-run" hidden></div>
+    <div class="crt-view crt-fallback" id="crt-fallback" hidden></div>
+    <div class="crt-fx" aria-hidden="true"></div>
+  </div>
+</section>
 
 <button id="skip" hidden>Skip intro</button>
 
@@ -377,6 +485,79 @@ const CONTENT = [
       'Have a movie.',
     ],
     links: [],
+  },
+];
+
+/* Creations: one cartridge per project, shown on the retro computer's screen.
+   kind 'app'   → demoUrl is loaded in an iframe inside the CRT (only when opened).
+   kind 'video' → the clips in `videos` play in order inside the CRT.
+   demoLabel is shown on the bezel; repo powers "View code"; fullApp (optional) is the real app.
+   image is the cartridge label (and the picture on the fallback card if a demo can't load). */
+const CREATIONS = [
+  {
+    id: 'carenav',
+    kind: 'app',
+    name: 'CareNav AI',
+    file: 'CARENAV.EXE',
+    line: 'Turns a post-concussion intake into a guideline-based care pathway.',
+    tags: ['Next.js', 'Claude API', 'React Flow'],
+    demoUrl: 'https://carenav-ai-one.vercel.app/embed/pathway',
+    demoLabel: 'Care pathway tree',
+    repo: 'https://github.com/samueljyu07-eng/Care-NAV-AI-PCS-POC',
+    fullApp: 'https://carenavllm.lovable.app/',
+    image: 'public/creations/carenav/label.jpg',
+  },
+  {
+    id: 'learn-quick',
+    kind: 'app',
+    name: 'Learn Quick',
+    file: 'LEARNQK.EXE',
+    line: 'Repackages study material around your goal, then locks it if you fail Hardcore mode.',
+    tags: ['Next.js', 'Claude API', 'Supabase'],
+    demoUrl: 'https://learn-quick-sandy.vercel.app/embed/hardcore',
+    demoLabel: 'Hardcore mode',
+    repo: 'https://github.com/samueljyu07-eng/learn-quick',
+    fullApp: null,
+    image: 'public/creations/learn-quick/label.jpg',
+  },
+  {
+    id: 'mine-map',
+    kind: 'app',
+    name: 'Mine Map',
+    file: 'MINEMAP.EXE',
+    line: "A 3D walkthrough of Blade Resources' Hot Breccia copper project.",
+    tags: ['Three.js', 'Python', '3D terrain'],
+    demoUrl: 'https://blade-virtual-tour.vercel.app',
+    demoLabel: 'Virtual site tour',
+    repo: 'https://github.com/samueljyu07-eng/mine-map',
+    fullApp: 'https://blade-virtual-tour.vercel.app',
+    image: 'public/creations/mine-map/label.jpg',
+  },
+  {
+    id: 'flamethrower',
+    kind: 'video',
+    name: 'Flamethrower',
+    file: 'FLAME.MP4',
+    line: 'A homemade flamethrower, built and test-fired outdoors.',
+    tags: ['Hardware', 'Build'],
+    demoLabel: 'Test-fire footage',
+    videos: ['public/creations/flamethrower/clip1.mp4', 'public/creations/flamethrower/clip2.mp4', 'public/creations/flamethrower/clip3.mp4'],
+    repo: null,
+    fullApp: null,
+    image: 'public/creations/flamethrower/label.jpg',
+  },
+  {
+    id: 'hockey',
+    kind: 'video',
+    name: 'Hockey',
+    file: 'HOCKEY.MP4',
+    line: 'Game footage from the ice.',
+    tags: ['Hockey', 'Highlights'],
+    demoLabel: 'Highlight reel',
+    videos: ['public/creations/hockey/reel.mp4'],
+    repo: null,
+    fullApp: null,
+    image: 'public/creations/hockey/label.jpg',
   },
 ];
 
@@ -622,7 +803,8 @@ async function boot() {
     g.scale.setScalar(0.75); g.position.set(0, 0, -3.345);                    // directly behind the figure; base front edge at z = -0.72
     return g;
   }
-  scene.add(buildComputer());
+  const computer = buildComputer();
+  scene.add(computer);
 
   /* ═════════════════════════════════════════════════════════════════════════
      5. BLISTER PACK — printed backing card + clear plastic bubble
@@ -954,6 +1136,9 @@ async function boot() {
   }
 
   proxies.push(screenMesh);                    // buttons drawn on the monitor are clickable too
+  computer.traverse((o) => {                   // the rest of the computer opens Creations
+    if (o.isMesh && o !== screenMesh) { o.userData.id = 'creations'; proxies.push(o); }
+  });
 
   // Pre-compute how each accessory sits in the hand. J.grip is unrotated relative to the figure,
   // so the local transform is just `holdRot` (figure space) with the grip point moved onto the anchor.
@@ -1061,6 +1246,7 @@ async function boot() {
     }
     setView(viewMode);
     if (viewMode === 'hero') camera.zoom = heroZoom;
+    if (crtState.open) layoutCreations();
   }
   let camJob = 0;
   function camTo(name, dur = 1.15) {
@@ -1258,7 +1444,9 @@ async function boot() {
     ray.setFromCamera(ptr, camera);
     const hits = ray.intersectObjects(proxies, false);
     if (!hits.length) return null;
-    if (hits[0].object === screenMesh) return screenRegionAt(hits[0].uv);    // a button drawn on the monitor (or null)
+    if (hits[0].object === screenMesh) {        // an item's info: its drawn buttons; otherwise the screen opens Creations
+      return activeId !== null ? screenRegionAt(hits[0].uv) : 'creations';
+    }
     return hits[0].object.userData.id;
   }
   let down = null;
@@ -1268,10 +1456,11 @@ async function boot() {
   canvas.addEventListener('pointerup', (e) => {
     if (!down) return;
     const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
-    if (moved > 7 || intro.active) return;      // it was an orbit drag, not a click
+    if (moved > 7 || intro.active || crtState.open) return;   // an orbit drag, or the CRT is showing
     setPtr(e);
     const hit = pick();
-    if (typeof hit === 'string') select(hit);
+    if (hit === 'creations') openCreations();
+    else if (typeof hit === 'string') select(hit);
     else if (hit && hit.el) hit.el.click();    // monitor button → its real (hidden) DOM control
   });
 
@@ -1324,6 +1513,7 @@ async function boot() {
   // select(id): id of a CONTENT entry, or null to close the card / un-equip
   async function select(id) {
     if (intro.active) finishIntro();
+    if (crtState.open) closeCreations(id === null);  // leaving Creations: Home goes back to the hero view
     if (busy) { queued = id; return; }           // finish the current move first, then run the latest request
     busy = true;
     try { await runSelect(id); } catch (err) { console.error(err); }
@@ -1333,7 +1523,8 @@ async function boot() {
   async function runSelect(id) {
     if (id === null) {
       if (activeId === null && !held) return;
-      hideCard(); setView('hero'); camTo('home');
+      hideCard();
+      if (!crtState.open) { setView('hero'); camTo('home'); }   // Creations moves the camera itself
       const h = held; held = null;
       await Promise.all([h && returnItem(h), turnTo(FIG.yaw, 0.5)]);
       return;
@@ -1519,6 +1710,7 @@ async function boot() {
     e.preventDefault();
     const n = a.dataset.nav;
     if (n === 'home') select(null);
+    else if (n === 'creations') openCreations();
     else if (n === 'work') (order.includes(activeId) ? step(1) : select(order[0]));
     else select('about');                        // About + Contact both open the figure's card (bio + social links)
   }));
@@ -1531,15 +1723,213 @@ async function boot() {
     b.addEventListener('blur', () => { if (kbFocus === c.id) kbFocus = null; });
     b.addEventListener('click', () => select(c.id));
     li.append(b); return li;
+  }), (() => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.textContent = 'Open Creations: app demos on the retro computer';
+    b.addEventListener('focus', () => { kbFocus = 'creations'; if (intro.active) finishIntro(); });
+    b.addEventListener('blur', () => { if (kbFocus === 'creations') kbFocus = null; });
+    b.addEventListener('click', openCreations);
+    li.append(b); return li;
+  })());
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     12b. CREATIONS — clicking the computer opens a menu of cartridges on its CRT.
+     Desktop: the camera moves in to face the monitor and an HTML screen (#crt) is kept
+     exactly over the 3D screen. Phones: #crt is a full-screen sheet and the camera stays put.
+     A demo iframe (or video) exists only while its cartridge is running.
+     ═════════════════════════════════════════════════════════════════════════ */
+  const crtEl = $('#crt');
+  const crtViews = { menu: $('#crt-menu'), boot: $('#crt-boot'), run: $('#crt-run'), fallback: $('#crt-fallback') };
+  const crtState = { open: false, sheet: false, phase: 'menu', cart: null, job: 0, opener: null, hideTimer: 0 };
+  // screen-plane corners (local units of the 6.3 x 4.67 plane), pulled in slightly so the CRT sits inside the bezel
+  const SCREEN_CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => new V3(x * 3.15 * 0.985, y * 2.335 * 0.985, 0));
+  const _corner = new V3();
+  const make = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+
+  function crtCameraPose() {
+    // Face the monitor, slightly from above, so its screen fills the space under the nav bar and the bezel.
+    screenMesh.updateWorldMatrix(true, false);
+    const centre = screenMesh.getWorldPosition(new V3());
+    const box = new THREE.Box3().setFromObject(screenMesh), sw = box.max.x - box.min.x, sh = box.max.y - box.min.y;
+    const top = 64 + 60, bottom = 26;            // nav bar + bezel strip above, a little air below
+    const availH = Math.max(160, H - top - bottom), hPx = Math.min(availH, (W * 0.92 * sh) / sw);
+    const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const d = (sh * H) / (2 * tanHalf * hPx);
+    const ppu = H / (2 * tanHalf * d);           // pixels per world unit at the screen's distance
+    const tilt = 0.09;                           // radians: looking a little down, so the figure sits below the screen
+    const t = centre.clone(); t.y += (top + availH / 2 - H / 2) / ppu;
+    return { t, p: t.clone().add(new V3(0, Math.sin(tilt) * d, Math.cos(tilt) * d)) };
+  }
+  function crtCamera(dur = 1.1) {
+    const id = ++camJob, { p, t } = crtCameraPose(), p0 = camera.position.clone(), t0 = controls.target.clone(), z0 = camera.zoom;
+    controls.enabled = false; controls.autoRotate = false;
+    return tween(dur * D, (e) => {
+      if (id !== camJob) return;
+      camera.position.lerpVectors(p0, p, e); controls.target.lerpVectors(t0, t, e); camera.lookAt(controls.target);
+      camera.zoom = lerp(z0, 1, e);
+    }).then(() => id === camJob);
+  }
+  function placeCrt() {
+    camera.updateMatrixWorld(); screenMesh.updateWorldMatrix(true, false);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const c of SCREEN_CORNERS) {
+      _corner.copy(c); screenMesh.localToWorld(_corner); _corner.project(camera);
+      const x = (_corner.x * 0.5 + 0.5) * W, y = (-_corner.y * 0.5 + 0.5) * H;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    const st = crtEl.style;
+    st.left = `${x0.toFixed(1)}px`; st.top = `${y0.toFixed(1)}px`; st.width = `${(x1 - x0).toFixed(1)}px`; st.height = `${(y1 - y0).toFixed(1)}px`;
+  }
+  function layoutCreations() {                   // on resize, or crossing the phone breakpoint while open
+    crtState.sheet = sheetMQ.matches;
+    crtEl.classList.toggle('sheet', crtState.sheet);
+    crtEl.setAttribute('aria-modal', String(crtState.sheet));
+    if (crtState.sheet) return;
+    setView('none'); view.set(0, 0);
+    const { p, t } = crtCameraPose();
+    ++camJob; camera.position.copy(p); controls.target.copy(t); camera.lookAt(t); camera.zoom = 1;
+    placeCrt(); crtEl.classList.add('on');
+  }
+
+  function showView(name) {
+    for (const [key, node] of Object.entries(crtViews)) node.hidden = key !== name;
+    crtState.phase = name;
+  }
+  function setBezel(cart) {
+    $('#crt-name').textContent = cart ? cart.name : 'Creations';
+    $('#crt-sub').textContent = cart ? cart.demoLabel : 'Choose a cartridge';
+    const tag = $('#crt-tag'); tag.hidden = !cart; tag.textContent = cart && cart.kind === 'video' ? 'VIDEO' : 'DEMO';
+    const code = $('#crt-code'); code.hidden = !(cart && cart.repo); if (cart && cart.repo) code.href = cart.repo;
+    const full = $('#crt-full'), url = cart ? cart.demoUrl || (cart.videos && cart.videos[0]) : null;
+    full.hidden = !url; if (url) full.href = url;
+    $('#crt-back').setAttribute('aria-label', cart ? 'Back to the cartridge menu' : 'Close Creations');
+  }
+  function showMenu(focusId) {
+    unloadCart(); crtState.cart = null; setBezel(null); showView('menu');
+    const target = (focusId && crtEl.querySelector(`[data-cart="${focusId}"]`)) || crtEl.querySelector('.cart');
+    if (target) target.focus({ preventScroll: true });
+  }
+  function unloadCart() {                        // removing the element unloads the demo / stops the video
+    crtState.job++;
+    for (const v of crtViews.run.querySelectorAll('video')) { v.pause(); v.removeAttribute('src'); v.load(); }
+    crtViews.run.replaceChildren();
+  }
+
+  function makeVideo(cart, done) {
+    const v = make('video', { playsInline: true, muted: true, autoplay: true, controls: true, preload: 'auto', poster: cart.image });
+    v.setAttribute('aria-label', `${cart.name}: ${cart.demoLabel}`);
+    let i = 0;
+    const play = () => { v.src = cart.videos[i]; v.play().catch(() => {}); };
+    v.loop = cart.videos.length === 1;
+    v.addEventListener('loadeddata', () => done(true), { once: true });
+    v.addEventListener('error', () => done(false), { once: true });
+    v.addEventListener('ended', () => { i = (i + 1) % cart.videos.length; play(); });
+    play();
+    return v;
+  }
+  function runCart(cart) {
+    unloadCart();
+    const job = crtState.job;
+    crtState.cart = cart; setBezel(cart);
+    $('#crt-boot-text').textContent = `LOADING CARTRIDGE: ${cart.file}`;
+    const bar = crtViews.boot.querySelector('.bar i'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
+    showView('boot');
+    $('#crt-back').focus({ preventScroll: true });
+    const minBoot = new Promise((r) => setTimeout(r, REDUCED ? 250 : 1000));
+    const loaded = new Promise((resolve) => {
+      if (navigator.onLine === false) { resolve(false); return; }
+      let el;
+      if (cart.kind === 'video') el = makeVideo(cart, resolve);
+      else {
+        el = make('iframe', { src: cart.demoUrl, title: `${cart.name}: ${cart.demoLabel} (demo)`, referrerPolicy: 'strict-origin-when-cross-origin' });
+        el.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms');
+        el.setAttribute('allow', 'fullscreen');
+        el.addEventListener('load', () => resolve(true), { once: true });
+      }
+      crtViews.run.append(el);                   // loads behind the boot screen
+      setTimeout(() => resolve(false), 15000);
+    });
+    Promise.all([minBoot, loaded]).then(([, ok]) => {
+      if (job !== crtState.job || !crtState.open) return;
+      if (ok) showView('run'); else showFallback(cart);
+    });
+  }
+  function showFallback(cart) {
+    unloadCart();
+    const links = make('div', { className: 'crt-links' });
+    if (cart.demoUrl) links.append(make('a', { href: cart.demoUrl, target: '_blank', rel: 'noopener', textContent: 'Open the demo ↗' }));
+    if (cart.repo) links.append(make('a', { href: cart.repo, target: '_blank', rel: 'noopener', textContent: 'View code' }));
+    if (cart.fullApp && cart.fullApp !== cart.demoUrl) links.append(make('a', { href: cart.fullApp, target: '_blank', rel: 'noopener', textContent: 'Full app ↗' }));
+    crtViews.fallback.replaceChildren(
+      make('p', { className: 'crt-kicker', textContent: "CARTRIDGE ERROR · THE DEMO COULDN'T LOAD HERE" }),
+      make('img', { src: cart.image, alt: '' }),
+      make('h3', { textContent: cart.name }),
+      make('p', { textContent: cart.line }),
+      make('div', { className: 'cart-tags' }, ...cart.tags.map((t) => make('span', { textContent: t }))),
+      links,
+    );
+    showView('fallback');
+  }
+
+  function openCreations() {
+    if (intro.active) finishIntro();
+    if (crtState.open) return;
+    if (activeId !== null || held) select(null);   // put any equipped item back first
+    clearTimeout(crtState.hideTimer);
+    crtState.open = true; crtState.opener = document.activeElement;
+    document.body.classList.add('crt-open');
+    crtEl.hidden = false; crtEl.classList.remove('on');
+    showMenu();
+    crtState.sheet = sheetMQ.matches;
+    crtEl.classList.toggle('sheet', crtState.sheet);
+    crtEl.setAttribute('aria-modal', String(crtState.sheet));
+    if (crtState.sheet) { requestAnimationFrame(() => crtEl.classList.add('on')); showMenu(); return; }
+    setView('none'); placeCrt();
+    crtCamera().then((arrived) => {
+      if (!arrived || !crtState.open) return;
+      placeCrt(); crtEl.classList.add('on'); showMenu();
+    });
+  }
+  function closeCreations(moveCamera = true) {
+    if (!crtState.open) return;
+    unloadCart();
+    crtState.open = false; crtState.cart = null;
+    crtEl.classList.remove('on');
+    crtState.hideTimer = setTimeout(() => { if (!crtState.open) crtEl.hidden = true; }, 360);
+    document.body.classList.remove('crt-open');
+    if (moveCamera && !crtState.sheet) { setView('hero'); camTo('home'); }
+    const back = crtState.opener;
+    if (back && back !== document.body && document.contains(back) && !crtEl.contains(back)) back.focus({ preventScroll: true });
+  }
+  function crtBack() {
+    if (!crtState.open) return;
+    if (crtState.phase === 'menu') closeCreations();
+    else showMenu(crtState.cart && crtState.cart.id);
+  }
+  $('#crt-back').addEventListener('click', crtBack);
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && crtState.open) { e.stopImmediatePropagation(); crtBack(); } }, true);
+  $('#carts').replaceChildren(...CREATIONS.map((cart) => {
+    const b = make('button', { type: 'button', className: 'cart' },
+      make('img', { src: cart.image, alt: '', loading: 'lazy', decoding: 'async' }),
+      make('span', {},
+        make('span', { className: 'cart-file', textContent: cart.file }),
+        make('span', { className: 'cart-name', textContent: cart.name }),
+        make('span', { className: 'cart-line', textContent: cart.line }),
+        make('span', { className: 'cart-tags' }, ...cart.tags.map((t) => make('span', { textContent: t })))));
+    b.dataset.cart = cart.id;
+    b.setAttribute('aria-label', `${cart.name}: ${cart.line} Opens the ${cart.demoLabel} ${cart.kind === 'video' ? 'video' : 'demo'}.`);
+    b.addEventListener('click', () => runCart(cart));
+    return make('li', {}, b);
   }));
 
   function updateLabel() {
     const id = hoverId;
     if (!id || intro.active || id === activeId) { labelEl.classList.remove('on'); return; }
     if (id === 'about') { figure.getWorldPosition(_a); _a.y += FIG.height - FIG.hip + 0.3; }
+    else if (id === 'creations') { screenMesh.getWorldPosition(_a); _a.y += 2.15; }
     else { const acc = accs[id]; acc.group.getWorldPosition(_a); _a.y += acc.state === 'rest' ? acc.height + 0.2 : 0.5; }
     _a.project(camera);
-    labelEl.textContent = byId[id].label;
+    labelEl.textContent = id === 'creations' ? 'Creations' : byId[id].label;
     labelEl.style.transform = `translate(${((_a.x * 0.5 + 0.5) * W).toFixed(1)}px,${((-_a.y * 0.5 + 0.5) * H).toFixed(1)}px) translate(-50%,-100%)`;
     labelEl.classList.add('on');
   }
@@ -1570,12 +1960,13 @@ async function boot() {
 
     if (!intro.active) {
       // hover = pointer first, keyboard focus second
-      const hit = ptrInside ? pick() : null, region = hit && hit.el ? hit : null;
+      const hit = ptrInside && !crtState.open ? pick() : null, region = hit && hit.el ? hit : null;
       ptrHover = typeof hit === 'string' ? hit : null;
       hoverId = ptrHover || kbFocus;
       if (region !== scrHover) { scrHover = region; drawScreen(); }
       if (!down) canvas.style.cursor = ptrHover || region ? 'pointer' : 'grab';
-      if (outline) outline.selectedObjects = !hoverId ? [] : hoverId === 'about' ? [figure] : [accs[hoverId].group, ...accs[hoverId].props.map((p) => p.group)];
+      if (outline) outline.selectedObjects = !hoverId || crtState.open ? [] : hoverId === 'about' ? [figure] : hoverId === 'creations' ? [computer]
+        : [accs[hoverId].group, ...accs[hoverId].props.map((p) => p.group)];
 
       // hovered accessories lift slightly off the desk
       const kLift = 1 - Math.exp(-dt * 12);
@@ -1595,6 +1986,7 @@ async function boot() {
     // ease the view shift and apply it as a projection offset (raycasts stay correct)
     view.lerp(viewT, 1 - Math.exp(-dt * 3.2));
     camera.setViewOffset(W, H, -view.x * W, view.y * H, W, H);
+    if (crtState.open && !crtState.sheet) placeCrt();   // keep the CRT glued to the 3D screen
     updateLabel();
 
     for (const m of fogMats) m.uniforms.uTime.value = now;
@@ -1608,7 +2000,7 @@ async function boot() {
   }
   requestAnimationFrame(frame);
 
-  window.samuelYu = { select, skipIntro: finishIntro, intro, camera, controls };   // handy from the console: samuelYu.select('hockey')
+  window.samuelYu = { select, skipIntro: finishIntro, intro, camera, controls, openCreations, closeCreations };   // handy from the console: samuelYu.select('hockey')
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -1629,6 +2021,17 @@ function buildFallbackList() {
       c.links.forEach((l) => p.append(el('a', l.label, { href: l.url, rel: 'noopener', tabIndex: -1 }), ' '));
       art.append(p);
     }
+    root.append(art);
+  }
+  root.append(el('h2', 'Creations'));
+  for (const c of CREATIONS) {
+    const art = document.createElement('article');
+    art.append(el('h3', c.name), el('p', c.line), el('p', c.tags.join(' · ')));
+    const p = document.createElement('p');
+    if (c.demoUrl) p.append(el('a', `${c.demoLabel} demo`, { href: c.demoUrl, rel: 'noopener', tabIndex: -1 }), ' ');
+    if (c.repo) p.append(el('a', 'Code', { href: c.repo, rel: 'noopener', tabIndex: -1 }), ' ');
+    if (c.fullApp && c.fullApp !== c.demoUrl) p.append(el('a', 'Full app', { href: c.fullApp, rel: 'noopener', tabIndex: -1 }));
+    if (p.childNodes.length) art.append(p);
     root.append(art);
   }
 }
