@@ -4,3 +4,5 @@
 /public/creations/*/*
 !/public/creations/*/label.jpg
 !/public/creations/*/*.mp4
+!/public/creations/bchacks/certificate.jpg
+!/public/creations/bchacks/portrait.jpg

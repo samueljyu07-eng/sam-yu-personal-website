@@ -182,6 +182,13 @@ body.card-open .hero .resume{pointer-events:none}
 @keyframes crt-boot{to{width:100%}}
 /* running demo */
 .crt-run{overflow:hidden;background:#000}
+.crt-run.reading{overflow:auto;background:#0a0e0e}
+.crt-read{display:flex;flex-direction:column;gap:12px;padding:clamp(16px,3.2%,28px) clamp(16px,3.6%,32px)}
+.crt-read h3{margin:0;font-weight:500;font-size:clamp(1.4rem,2.4vw,1.8rem);line-height:1.1;text-shadow:var(--glow)}
+.crt-read p{margin:0;font-size:1.02rem;line-height:1.45}
+.crt-photos{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.85fr);gap:8px}
+.crt-photos img{width:100%;height:clamp(140px,28vh,220px);object-fit:contain;background:#141110;border-radius:6px}
+.crt-photos img.face{object-fit:cover;object-position:center 72%}
 .crt-run video{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;background:#000;object-fit:cover;
   transform-origin:0 0;transition:transform .35s ease;cursor:pointer}
 /* videos are cropped to fill the CRT (see fillVideo), so they get a small sound/pause bar instead of browser controls */
@@ -526,9 +533,33 @@ const CONTENT = [
 /* Creations: one cartridge per project, shown on the retro computer's screen.
    kind 'app'   → demoUrl is loaded in an iframe inside the CRT (only when opened).
    kind 'video' → the clips in `videos` play in order inside the CRT.
+   kind 'note'  → paragraphs and links, drawn in the CRT. Nothing is embedded.
    demoLabel is shown on the bezel; repo powers "View code"; fullApp (optional) is the real app.
    image is the cartridge label (and the picture on the fallback card if a demo can't load). */
 const CREATIONS = [
+  {
+    id: 'bchacks',
+    kind: 'note',
+    name: 'BC Hacks 2026',
+    file: 'BCHACKS.EXE',
+    line: 'Won the Engineering Track at BC Hacks \'26. Tells an FSAE driver when to lift and coast so a 22-lap stint finishes with battery left.',
+    tags: ['Python', 'PyTorch', 'Three.js', 'Behaviour cloning', 'DAgger', 'Evolution strategies'],
+    demoLabel: 'Project summary',
+    repo: 'https://github.com/Idkbythispoint/ubc-hackathon',
+    image: 'public/creations/bchacks/label.jpg',
+    photos: [
+      { src: 'public/creations/bchacks/certificate.jpg', alt: 'Certificate for winning the Engineering Track at BC Hacks 2026' },
+      { src: 'public/creations/bchacks/portrait.jpg', alt: 'Sam at BC Hacks 2026', className: 'face' },
+    ],
+    paragraphs: [
+      'This project won the Engineering Track at BC Hacks \'26, the top project of the weekend as chosen by the final-round judging panel. In FSAE endurance the battery has to last 22 laps. Coasting before a braking zone saves energy for very little lap time, but the driver needs to know when. We built that cue: a function that looks at the car ten times a second and says whether to lift off the throttle.',
+      'The entry scores 76.92 out of 85 on the five public stints in the judges\' simulator, against 48.22 for never cueing, and every safety gate passes. Four models plan for different drivers, from one who follows the light instantly to a late driver who misses cues. The demos below replay the same stints on GitHub Pages.',
+    ],
+    links: [
+      { label: 'Presentation', url: 'https://idkbythispoint.github.io/ubc-hackathon/presentation.html' },
+      { label: '3D race viewer', url: 'https://idkbythispoint.github.io/ubc-hackathon/' },
+    ],
+  },
   {
     id: 'carenav',
     kind: 'app',
@@ -1855,9 +1886,10 @@ async function boot() {
   function setBezel(cart) {
     $('#crt-name').textContent = cart ? cart.name : 'Creations';
     $('#crt-sub').textContent = cart ? cart.demoLabel : 'Choose a cartridge';
-    const tag = $('#crt-tag'); tag.hidden = !cart; tag.textContent = cart && cart.kind === 'video' ? 'VIDEO' : 'DEMO';
+    const tag = $('#crt-tag'); tag.hidden = !cart;
+    tag.textContent = cart && cart.kind === 'video' ? 'VIDEO' : cart && cart.kind === 'note' ? 'READ' : 'DEMO';
     const code = $('#crt-code'); code.hidden = !(cart && cart.repo); if (cart && cart.repo) code.href = cart.repo;
-    const full = $('#crt-full'), url = cart ? cart.demoUrl || (cart.videos && cart.videos[0]) : null;
+    const full = $('#crt-full'), url = cart && cart.kind !== 'note' ? cart.demoUrl || (cart.videos && cart.videos[0]) : null;
     full.hidden = !url; if (url) full.href = url;
     $('#crt-back').setAttribute('aria-label', cart ? 'Back to the cartridge menu' : 'Close Creations');
   }
@@ -1869,7 +1901,20 @@ async function boot() {
   function unloadCart() {                        // removing the element unloads the demo / stops the video
     crtState.job++;
     for (const v of crtViews.run.querySelectorAll('video')) { v.pause(); v.removeAttribute('src'); v.load(); }
+    crtViews.run.classList.remove('reading');
     crtViews.run.replaceChildren();
+  }
+  function makeNote(cart) {
+    const links = make('div', { className: 'crt-links' });
+    for (const l of cart.links || []) links.append(make('a', { href: l.url, target: '_blank', rel: 'noopener', textContent: `${l.label} ↗` }));
+    const photos = (cart.photos || []).map((photo) => make('img', { src: photo.src, alt: photo.alt, className: photo.className || '' }));
+    return make('div', { className: 'crt-read' },
+      make('p', { className: 'crt-kicker', textContent: cart.file }),
+      make('h3', { textContent: cart.name }),
+      ...(photos.length ? [make('div', { className: 'crt-photos' }, ...photos)] : []),
+      ...(cart.paragraphs || []).map((text) => make('p', { textContent: text })),
+      make('div', { className: 'cart-tags' }, ...cart.tags.map((t) => make('span', { textContent: t }))),
+      links);
   }
 
   // Videos fill the CRT edge to edge. Clips with black bars baked into the file (a phone clip
@@ -1947,6 +1992,12 @@ async function boot() {
     const bar = crtViews.boot.querySelector('.bar i'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
     showView('boot');
     $('#crt-back').focus({ preventScroll: true });
+    if (cart.kind === 'note') {                    // text only: no iframe, so nothing else has to load
+      crtViews.run.classList.add('reading');
+      crtViews.run.append(makeNote(cart));
+      showView('run');
+      return;
+    }
     const minBoot = new Promise((r) => setTimeout(r, REDUCED ? 250 : 1000));
     const loaded = new Promise((resolve) => {
       if (navigator.onLine === false) { resolve(false); return; }
@@ -2040,7 +2091,8 @@ async function boot() {
         make('span', { className: 'cart-line', textContent: cart.line }),
         make('span', { className: 'cart-tags' }, ...cart.tags.map((t) => make('span', { textContent: t })))));
     b.dataset.cart = cart.id;
-    b.setAttribute('aria-label', `${cart.name}: ${cart.line} Opens the ${cart.demoLabel} ${cart.kind === 'video' ? 'video' : 'demo'}.`);
+    const opens = cart.kind === 'video' ? `${cart.demoLabel} video` : cart.kind === 'note' ? 'project summary' : `${cart.demoLabel} demo`;
+    b.setAttribute('aria-label', `${cart.name}: ${cart.line} Opens the ${opens}.`);
     b.addEventListener('click', () => runCart(cart));
     return make('li', {}, b);
   }));
@@ -2151,7 +2203,9 @@ function buildFallbackList() {
   for (const c of CREATIONS) {
     const art = document.createElement('article');
     art.append(el('h3', c.name), el('p', c.line), el('p', c.tags.join(' · ')));
+    (c.paragraphs || []).forEach((text) => art.append(el('p', text)));
     const p = document.createElement('p');
+    (c.links || []).forEach((l) => p.append(el('a', l.label, { href: l.url, rel: 'noopener', tabIndex: -1 }), ' '));
     if (c.demoUrl) p.append(el('a', `${c.demoLabel} demo`, { href: c.demoUrl, rel: 'noopener', tabIndex: -1 }), ' ');
     if (c.repo) p.append(el('a', 'Code', { href: c.repo, rel: 'noopener', tabIndex: -1 }), ' ');
     if (c.fullApp && c.fullApp !== c.demoUrl) p.append(el('a', 'Full app', { href: c.fullApp, rel: 'noopener', tabIndex: -1 }));
