@@ -186,6 +186,9 @@ body.card-open .hero .resume{pointer-events:none}
 .crt-read{display:flex;flex-direction:column;gap:12px;padding:clamp(16px,3.2%,28px) clamp(16px,3.6%,32px)}
 .crt-read h3{margin:0;font-weight:500;font-size:clamp(1.4rem,2.4vw,1.8rem);line-height:1.1;text-shadow:var(--glow)}
 .crt-read p{margin:0;font-size:1.02rem;line-height:1.45}
+.crt-photos{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.85fr);gap:8px}
+.crt-photos img{width:100%;height:clamp(140px,28vh,220px);object-fit:contain;background:#141110;border-radius:6px}
+.crt-photos img.face{object-fit:cover;object-position:center 72%}
 .crt-run video{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;background:#000;object-fit:cover;
   transform-origin:0 0;transition:transform .35s ease;cursor:pointer}
 /* videos are cropped to fill the CRT (see fillVideo), so they get a small sound/pause bar instead of browser controls */
@@ -539,13 +542,17 @@ const CREATIONS = [
     kind: 'note',
     name: 'BC Hacks 2026',
     file: 'BCHACKS.EXE',
-    line: 'Tells an FSAE driver when to lift and coast so a 22-lap endurance stint finishes with battery left.',
+    line: 'Won the Engineering Track at BC Hacks \'26. Tells an FSAE driver when to lift and coast so a 22-lap stint finishes with battery left.',
     tags: ['Python', 'PyTorch', 'Three.js'],
     demoLabel: 'Project summary',
     repo: 'https://github.com/Idkbythispoint/ubc-hackathon',
     image: 'public/creations/bchacks/label.jpg',
+    photos: [
+      { src: 'public/creations/bchacks/certificate.jpg', alt: 'Certificate for winning the Engineering Track at BC Hacks 2026' },
+      { src: 'public/creations/bchacks/portrait.jpg', alt: 'Sam at BC Hacks 2026', className: 'face' },
+    ],
     paragraphs: [
-      'In FSAE endurance the battery has to last 22 laps. Coasting before a braking zone saves energy for very little lap time, but the driver needs to know when to do it. For BC Hacks 2026, on the UBCO Motorsports track, we built that cue: a function that looks at the car ten times a second and says whether to lift off the throttle.',
+      'This project won the Engineering Track at BC Hacks \'26, the top project of the weekend as chosen by the final-round judging panel. In FSAE endurance the battery has to last 22 laps. Coasting before a braking zone saves energy for very little lap time, but the driver needs to know when. We built that cue: a function that looks at the car ten times a second and says whether to lift off the throttle.',
       'The entry scores 76.92 out of 85 on the five public stints in the judges\' simulator, against 48.22 for never cueing, and every safety gate passes. Four models plan for different drivers, from one who follows the light instantly to a late driver who misses cues. The demos below replay the same stints on GitHub Pages.',
     ],
     links: [
@@ -1900,9 +1907,11 @@ async function boot() {
   function makeNote(cart) {
     const links = make('div', { className: 'crt-links' });
     for (const l of cart.links || []) links.append(make('a', { href: l.url, target: '_blank', rel: 'noopener', textContent: `${l.label} ↗` }));
+    const photos = (cart.photos || []).map((photo) => make('img', { src: photo.src, alt: photo.alt, className: photo.className || '' }));
     return make('div', { className: 'crt-read' },
       make('p', { className: 'crt-kicker', textContent: cart.file }),
       make('h3', { textContent: cart.name }),
+      ...(photos.length ? [make('div', { className: 'crt-photos' }, ...photos)] : []),
       ...(cart.paragraphs || []).map((text) => make('p', { textContent: text })),
       make('div', { className: 'cart-tags' }, ...cart.tags.map((t) => make('span', { textContent: t }))),
       links);
